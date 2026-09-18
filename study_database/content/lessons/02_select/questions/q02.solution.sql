@@ -1,6 +1,7 @@
--- 180 分を超える作品を、長い順・題名順に全部出す（39 行）。
--- 同じ長さが並ぶので、最後に題名を置いて並びを 1 つに決めている。
-SELECT title, length
-FROM film
-WHERE length > 180
-ORDER BY length DESC, title;
+-- まだ返却されていない貸出を、貸し出したのが新しい順に 10 件。
+-- 「値が無い」は = NULL ではなく IS NULL で調べる。
+SELECT rental_id, customer_id, rental_date
+FROM rental
+WHERE return_date IS NULL
+ORDER BY rental_date DESC
+LIMIT 10;

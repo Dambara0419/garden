@@ -1,6 +1,5 @@
--- 会員名簿。email は主キーではないが、重複させたくないので UNIQUE を付ける。
-CREATE TABLE lab.member (
-    member_id integer PRIMARY KEY,
-    email     text    NOT NULL UNIQUE,
-    joined_on date    NOT NULL
-);
+-- 行数と、重複を除いたメールアドレスの数を並べて出す。
+-- 2 つが同じなら、今のデータでは email が行を一意に決めている。
+SELECT count(*)              AS gyo_su,
+       count(DISTINCT email) AS email_shurui
+FROM customer;

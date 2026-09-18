@@ -1,10 +1,11 @@
--- 在庫が 1 行も無い作品。EXISTS は「行があるかどうか」だけを見るので
--- サブクエリの SELECT の中身は何でもよい。
-SELECT f.title
+-- New ジャンルの film_id の集合をサブクエリで作り、IN で絞り込んでから数える。
+SELECT f.rental_rate, count(*) AS films
 FROM film f
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM inventory i
-    WHERE i.film_id = f.film_id
+WHERE f.film_id IN (
+    SELECT fc.film_id
+    FROM film_category fc
+      JOIN category c ON c.category_id = fc.category_id
+    WHERE c.name = 'New'
 )
-ORDER BY f.title;
+GROUP BY f.rental_rate
+ORDER BY f.rental_rate;

@@ -146,6 +146,8 @@ export type QuestionSummary = {
   type: QuestionType;
   difficulty: 1 | 2 | 3;
   status: QuestionStatus;
+  /** この演習が振り返る節の番号（1 始まり）。null なら章末にだけ並ぶ */
+  section: number | null;
 };
 
 export type QuestionType = 'query' | 'mutation';

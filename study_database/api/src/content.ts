@@ -73,6 +73,9 @@ export type QuestionContent = {
   title: string;
   type: 'query' | 'mutation';
   difficulty: 1 | 2 | 3;
+  /** この演習が振り返る節の番号（1 始まり）。lesson.md の ## の並び順に対応する。
+   *  指定が無ければ null で、章末にだけ並ぶ。 */
+  section: number | null;
   ordered: boolean;
   hints: string[];
   starter: string;
@@ -565,6 +568,17 @@ async function loadQuestion(
     return null;
   }
 
+  // section: この演習がどの節を振り返るものか
+  let section: number | null = null;
+  const rawSection = front['section'];
+  if (rawSection !== undefined && rawSection !== null) {
+    if (typeof rawSection !== 'number' || !Number.isInteger(rawSection) || rawSection < 1) {
+      problems.push(`${rel(file)}: section は 1 以上の整数にしてください（lesson.md の ## の何番目か）。`);
+      return null;
+    }
+    section = rawSection;
+  }
+
   const hints: string[] = [];
   const rawHints = front['hints'];
   if (rawHints !== undefined && rawHints !== null) {
@@ -599,6 +613,7 @@ async function loadQuestion(
     title: front['title'].trim(),
     type,
     difficulty,
+    section,
     ordered: front['ordered'] === true,
     hints,
     starter: typeof front['starter'] === 'string' ? front['starter'] : '',

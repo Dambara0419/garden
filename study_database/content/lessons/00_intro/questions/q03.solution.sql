@@ -1,6 +1,2 @@
--- 読みたい本を控えておく表
-CREATE TABLE lab.reading_list (
-    id    integer PRIMARY KEY,
-    title text    NOT NULL,
-    done  boolean NOT NULL DEFAULT false
-);
+-- 棚にある DVD は inventory の 1 行 1 枚。film は作品の種類なので数が違う。
+SELECT count(*) FROM inventory;

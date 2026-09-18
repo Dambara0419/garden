@@ -712,7 +712,7 @@ SELECT city, taken_on, temp_hi FROM lab.weather;
 `ORDER BY` を書いていないので、PostgreSQL はこの新しい並びで返して構いません。
 **表示の順序が要るなら `ORDER BY` を書く。** この章でいちばん覚えて帰ってほしい規則です。
 
-以上で骨組みがそろいました。章末の演習を 7 問解いたら、第 2 章に進んでください。
+以上で骨組みがそろいました。節ごとの演習を 9 問すべて解いたら、第 2 章に進んでください。
 
 ```quiz
 id: which-constraint-stops-it

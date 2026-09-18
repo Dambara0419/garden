@@ -78,6 +78,7 @@ router.get('/:lessonId', async (c) => {
     type: question.type,
     difficulty: question.difficulty,
     status: toStatus(statusById.get(question.id)),
+    section: question.section,
   }));
 
   // 前後の章は course.yaml の並び順で決める

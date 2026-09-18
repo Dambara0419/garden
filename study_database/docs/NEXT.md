@@ -9,7 +9,7 @@
 | Docker 環境（db / api / web） | 完成。`make up` で起動する |
 | 学習アプリの全画面 | 完成。ホーム・解説・演習・復習・Playground・2 つの接続 |
 | 質問モード（`make tutor`） | 完成。許可リスト方式で保護し、起動時に自己診断する |
-| Part 1（第 0〜6 章） | 完成。`make verify` で全問通る |
+| Part 1（第 0〜6 章） | 完成。演習は節ごとに結び付け済み。`make verify` で全問通る |
 | Part 2（第 7〜10 章） | **未着手** |
 | Part 3（第 11〜14 章） | **未着手** |
 
@@ -23,13 +23,18 @@
 書き方の基準は `docs/AUTHORING.md`、ファイル形式は `docs/CONTRACT.md`、
 題材データの実態は `docs/DATA.md` にある。手本は `content/lessons/00_intro/`。
 
+**演習は章末の課題ではなく、節ごとの振り返りとして作る。**
+frontmatter に `section:` でその演習が振り返る節の番号（`##` の何番目か）を書くと、
+学習アプリはその節を読み終えた直後に演習への入口を出す。
+節は 1 つ残らず最低 1 問の演習を持つこと。詳しくは `docs/AUTHORING.md` の「演習の設計」。
+
 各章に必要なもの。
 
 ```
 content/lessons/<章ID>/
 ├── lesson.md                  # 節 5〜8 個、節ごとにクイズ 1〜2 問
 └── questions/
-    ├── qNN.md                 # 問題文（frontmatter に type / difficulty / hints / starter）
+    ├── qNN.md                 # 問題文（frontmatter に type / difficulty / section / hints / starter）
     ├── qNN.solution.sql       # 模範解答（type: query のとき必須）
     ├── qNN.setup.sql          # 任意。採点前に同じトランザクションで流す
     └── qNN.check.sql          # type: mutation のとき必須

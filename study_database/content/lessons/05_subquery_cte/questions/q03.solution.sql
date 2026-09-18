@@ -1,11 +1,13 @@
--- New ジャンルの film_id の集合をサブクエリで作り、IN で絞り込んでから数える。
-SELECT f.rental_rate, count(*) AS films
-FROM film f
-WHERE f.film_id IN (
-    SELECT fc.film_id
-    FROM film_category fc
-      JOIN category c ON c.category_id = fc.category_id
-    WHERE c.name = 'New'
+-- NOT IN の右側に NULL が 1 つでも混ざると、条件は真になりようがなく 0 行になる。
+-- 素直に NOT IN (SELECT category_id FROM lab.discontinued) と書くと、
+-- 3 行目の NULL に引きずられて 1 行も返らない。
+-- サブクエリの側で NULL を落としてから照合する。
+-- NOT EXISTS で書いても同じ 13 行になる。
+SELECT c.name
+FROM category c
+WHERE c.category_id NOT IN (
+    SELECT d.category_id
+    FROM lab.discontinued d
+    WHERE d.category_id IS NOT NULL
 )
-GROUP BY f.rental_rate
-ORDER BY f.rental_rate;
+ORDER BY c.name;

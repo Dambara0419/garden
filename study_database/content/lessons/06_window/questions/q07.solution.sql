@@ -1,19 +1,20 @@
--- 月ごとの集約 → lag で前月差 → 外側で負の月だけ残して並べ替える、の 3 段。
--- diff はウィンドウ関数の結果なので、同じ SELECT の WHERE には書けない。
--- CTE に逃がせば外側からはただの列になる。
-WITH monthly AS (
-    SELECT date_trunc('month', payment_date) AS month,
-           sum(amount) AS total
-    FROM payment
-    GROUP BY 1
-), diffs AS (
-    SELECT month,
-           total,
-           total - lag(total) OVER (ORDER BY month) AS diff
-    FROM monthly
+-- 1 段目で作品ごとの売上を出し、2 段目で順位を付け、外側で絞る。
+-- ウィンドウ関数は WHERE より後に評価されるので、rank を WHERE に直接書くことはできない。
+WITH film_sales AS (
+    SELECT c.name AS category, f.title, sum(p.amount) AS sales
+    FROM payment p
+    JOIN rental r         ON r.rental_id = p.rental_id
+    JOIN inventory i      ON i.inventory_id = r.inventory_id
+    JOIN film f           ON f.film_id = i.film_id
+    JOIN film_category fc ON fc.film_id = f.film_id
+    JOIN category c       ON c.category_id = fc.category_id
+    GROUP BY c.name, f.title
+), ranked AS (
+    SELECT category, title, sales,
+           rank() OVER (PARTITION BY category ORDER BY sales DESC) AS rk
+    FROM film_sales
 )
-SELECT month, total, diff
-FROM diffs
-WHERE diff < 0
-ORDER BY diff
-LIMIT 5;
+SELECT category, title, sales
+FROM ranked
+WHERE rk <= 3
+ORDER BY category, sales DESC;

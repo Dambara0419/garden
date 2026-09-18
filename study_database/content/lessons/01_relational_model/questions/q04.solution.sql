@@ -1,8 +1,6 @@
--- member_id は lab.member への外部キー。
--- days の下限は CHECK で表す。どちらも入口で弾かれる。
-CREATE TABLE lab.loan (
-    loan_id    integer PRIMARY KEY,
-    member_id  integer NOT NULL REFERENCES lab.member (member_id),
-    film_title text    NOT NULL,
-    days       integer NOT NULL CHECK (days >= 1)
+-- 会員名簿。email は主キーではないが、重複させたくないので UNIQUE を付ける。
+CREATE TABLE lab.member (
+    member_id integer PRIMARY KEY,
+    email     text    NOT NULL UNIQUE,
+    joined_on date    NOT NULL
 );

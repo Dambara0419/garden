@@ -1,6 +1,8 @@
--- 6 言語をすべて残すので language を左にした LEFT JOIN。
--- 「180 分以上」を WHERE に書くと長編の無い言語が落ちるので、条件は ON に足す。
-SELECT l.name AS language, f.title
-FROM language l
-LEFT JOIN film f ON f.language_id = l.language_id AND f.length >= 180
-ORDER BY l.name, f.title;
+-- film_actor を自己結合する。同じ film_id で、本人以外の actor_id を拾う。
+-- 2 本以上で共演している相手は何度も出てくるので DISTINCT で 1 行にまとめる。
+SELECT DISTINCT a.actor_id, a.first_name, a.last_name
+FROM film_actor fa1
+JOIN film_actor fa2 ON fa2.film_id = fa1.film_id AND fa2.actor_id <> fa1.actor_id
+JOIN actor a ON a.actor_id = fa2.actor_id
+WHERE fa1.actor_id = 1
+ORDER BY a.actor_id;

@@ -1,17 +1,13 @@
--- LATERAL を付けると、内側のサブクエリから外側の c.category_id を参照できる。
--- そのため LIMIT 2 が「ジャンルごとに」効く。
--- 貸出回数が同数のときの選び方を確定させるため、ORDER BY に題名を足してある。
-SELECT c.name AS category, t.title, t.rentals
-FROM category c
-CROSS JOIN LATERAL (
-    SELECT f.title, count(*) AS rentals
-    FROM film f
-      JOIN film_category fc ON fc.film_id = f.film_id
-      JOIN inventory i ON i.film_id = f.film_id
-      JOIN rental r ON r.inventory_id = i.inventory_id
-    WHERE fc.category_id = c.category_id
-    GROUP BY f.film_id, f.title
-    ORDER BY count(*) DESC, f.title
-    LIMIT 2
-) AS t
-ORDER BY c.name, t.rentals DESC, t.title;
+-- 集約の集約。GROUP BY は 1 つの SELECT に 1 回しか書けないので、
+-- 顧客ごとの合計を派生表にして、その外側で店舗ごとに平均する。
+-- LEFT JOIN で支払いの無い顧客も残し、sum が NULL になるところを coalesce で 0 にする。
+-- coalesce を忘れると、その顧客は avg の対象から外れて平均がわずかに高く出る。
+SELECT store_id, round(avg(paid), 2) AS avg_paid
+FROM (
+    SELECT c.store_id, c.customer_id, coalesce(sum(p.amount), 0) AS paid
+    FROM customer c
+      LEFT JOIN payment p ON p.customer_id = c.customer_id
+    GROUP BY c.store_id, c.customer_id
+) AS per_customer
+GROUP BY store_id
+ORDER BY store_id;

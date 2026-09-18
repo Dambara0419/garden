@@ -1,10 +1,11 @@
--- 1 分あたりの料金が高い順に 10 件。
--- rental_rate は numeric なので、length（整数）で割っても整数に切り捨てられない。
--- 同じ値が並ぶため、題名を決め手にして並びを 1 つに決めている。
-SELECT title,
-       rental_rate,
-       length,
-       round(rental_rate / length, 4) AS per_min
+-- 長さが極端（60 分未満 または 180 分超）で、かつ料金が 0.99 の作品。50 行。
+--
+-- 括弧が要る。AND は OR より先に結び付くので、括弧を外すと
+--   length < 60  OR  (length > 180 AND rental_rate = 0.99)
+-- と読まれ、60 分未満の作品が料金に関係なく全部入ってしまう。106 行になる。
+-- エラーにはならず、静かに 2 倍の行が返る。AND と OR を混ぜたら括弧を書く。
+SELECT title, length, rental_rate
 FROM film
-ORDER BY per_min DESC, title
-LIMIT 10;
+WHERE (length < 60 OR length > 180)
+  AND rental_rate = 0.99
+ORDER BY length, title;

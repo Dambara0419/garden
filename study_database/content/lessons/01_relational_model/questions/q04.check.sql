@@ -1,28 +1,11 @@
--- 制約が「書かれているか」ではなく「本当に効くか」を確かめる。
--- そのために、通るはずの INSERT と通らないはずの INSERT を実際に試す。
---
--- pg_temp.accepts は、渡した文が通れば true、PostgreSQL に止められれば false を返す。
--- 例外ブロックの内側は失敗すると巻き戻るので、試しに入れた行は必ず消える。
--- 表がまだ無いときは、試すまでもなく false を返す。
-CREATE OR REPLACE FUNCTION pg_temp.accepts(rel text, stmt text) RETURNS boolean AS $$
-BEGIN
-    IF to_regclass(rel) IS NULL THEN
-        RETURN false;
-    END IF;
-    BEGIN
-        EXECUTE stmt;
-        -- 通った。入った行を残さないよう、わざと失敗させて巻き戻す
-        RAISE EXCEPTION 'probe rollback' USING ERRCODE = '90001';
-    EXCEPTION
-        WHEN sqlstate '90001' THEN RETURN true;
-        WHEN others           THEN RETURN false;
-    END;
-END;
-$$ LANGUAGE plpgsql;
-
+-- 学習者が作った表を、システムカタログ（pg_catalog）を見て確かめる。
+-- 表そのものには問い合わせない。表がまだ無いとき、SELECT ... FROM lab.member は
+-- 文そのものが実行できず、採点が「不合格」ではなく「check.sql の失敗」になってしまう。
+-- to_regclass は、その名前の表が無ければ NULL を返すだけでエラーにならない。
 WITH t AS (
-    SELECT to_regclass('lab.loan') AS relid
+    SELECT to_regclass('lab.member') AS relid
 ),
+-- 主キーに含まれる列の名前を、順序に依らず比べられるよう並べ替えて集める
 pk AS (
     SELECT array(
         SELECT a.attname::text
@@ -33,50 +16,47 @@ pk AS (
         ORDER BY a.attname
     ) AS cols
 ),
-probe AS (
-    SELECT
-        pg_temp.accepts('lab.loan',
-            $q$INSERT INTO lab.loan (loan_id, member_id, film_title, days)
-               VALUES (1, 1, 'ACADEMY DINOSAUR', 3)$q$) AS tadashii,
-        pg_temp.accepts('lab.loan',
-            $q$INSERT INTO lab.loan (loan_id, member_id, film_title, days)
-               VALUES (2, 99, 'ACADEMY DINOSAUR', 3)$q$) AS inai_kaiin,
-        pg_temp.accepts('lab.loan',
-            $q$INSERT INTO lab.loan (loan_id, member_id, film_title, days)
-               VALUES (3, 1, 'ACADEMY DINOSAUR', 0)$q$) AS days_zero
-),
 checks(name, pass, detail) AS (
-    SELECT '表 lab.loan がある',
+    SELECT '表 lab.member がある',
            (SELECT relid FROM t) IS NOT NULL,
-           'CREATE TABLE lab.loan (...) を lab スキーマに作ってください'
+           'CREATE TABLE lab.member (...) を lab スキーマに作ってください'
 
     UNION ALL
-    SELECT '主キーが loan_id',
-           (SELECT cols FROM pk) = ARRAY['loan_id'],
-           'loan_id の型の後ろに PRIMARY KEY を付けてください'
+    SELECT '主キーが member_id',
+           (SELECT cols FROM pk) = ARRAY['member_id'],
+           'member_id の型の後ろに PRIMARY KEY を付けてください'
 
     UNION ALL
-    SELECT 'member_id が lab.member への外部キーになっている',
-           EXISTS (SELECT 1 FROM pg_constraint c
-                    WHERE c.conrelid = (SELECT relid FROM t)::oid
-                      AND c.contype = 'f'
-                      AND c.confrelid = to_regclass('lab.member')::oid),
-           'member_id の後ろに REFERENCES lab.member (member_id) を付けてください'
+    SELECT 'email が文字列で、空にできない',
+           EXISTS (SELECT 1 FROM pg_attribute a
+                    WHERE a.attrelid = (SELECT relid FROM t)::oid
+                      AND a.attname = 'email'
+                      AND NOT a.attisdropped
+                      AND a.attnotnull
+                      AND a.atttypid IN ('text'::regtype, 'varchar'::regtype)),
+           'email text NOT NULL のように書いてください'
 
     UNION ALL
-    SELECT '正しい貸出記録は入る',
-           (SELECT tadashii FROM probe),
-           '列の名前と型を問題文のとおりにしてください。制約が厳しすぎる可能性もあります'
+    SELECT 'email に同じ値を 2 つ入れられない',
+           EXISTS (SELECT 1 FROM pg_index i
+                     JOIN pg_attribute a
+                       ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]
+                    WHERE i.indrelid = (SELECT relid FROM t)::oid
+                      AND i.indisunique
+                      AND i.indnkeyatts = 1
+                      AND a.attname = 'email'),
+           'email の制約に UNIQUE を足してください'
 
     UNION ALL
-    SELECT '登録されていない会員の記録は入らない',
-           (SELECT tadashii AND NOT inai_kaiin FROM probe),
-           'member_id に外部キーが無いと、存在しない会員番号でも入ってしまいます'
-
-    UNION ALL
-    SELECT 'days が 0 の記録は入らない',
-           (SELECT tadashii AND NOT days_zero FROM probe),
-           'days に CHECK (days >= 1) を付けてください'
+    SELECT 'joined_on が日付で、空にできない',
+           EXISTS (SELECT 1 FROM pg_attribute a
+                    WHERE a.attrelid = (SELECT relid FROM t)::oid
+                      AND a.attname = 'joined_on'
+                      AND NOT a.attisdropped
+                      AND a.attnotnull
+                      AND a.atttypid = 'date'::regtype),
+           'joined_on date NOT NULL のように書いてください'
 )
+-- 通った項目には detail を出さない（学習者の画面が読みやすくなる）
 SELECT name, pass, CASE WHEN pass THEN NULL ELSE detail END AS detail
 FROM checks;

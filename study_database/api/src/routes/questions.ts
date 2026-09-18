@@ -43,6 +43,7 @@ router.get('/:lessonId/:name', async (c) => {
     type: question.type,
     difficulty: question.difficulty,
     status: toStatus(progress?.status),
+    section: question.section,
     lessonId: question.lessonId,
     lessonTitle: question.lessonTitle,
     markdown: question.markdown,

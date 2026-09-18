@@ -1,6 +1,7 @@
--- 1003 行に対して address は 1000 種類、(address, city_id) の組も 1000 種類。
--- 市まで足しても行を一意に決められないので、どちらも候補キーにならない。
-SELECT count(*)                            AS gyo_su,
-       count(DISTINCT address)             AS address_shurui,
-       count(DISTINCT (address, city_id))  AS kumi_shurui
-FROM address;
+-- price は text なので、そのまま比べると文字列の規則で比べられる。
+-- '90' >= '1000' も '480' >= '1000' も真になるため、素直に書くと 6 行全部が返る。
+-- 整数として比べ直すと 3 行になり、並び順も金額の順になる。
+SELECT item, price
+FROM lab.import_price
+WHERE price::integer >= 1000
+ORDER BY price::integer DESC;

@@ -136,6 +136,8 @@ export type QuestionSummary = {
   type: 'query' | 'mutation';
   difficulty: 1 | 2 | 3;
   status: 'todo' | 'in_progress' | 'done' | 'skipped';
+  /** この演習が振り返る節の番号（1 始まり）。null なら章末にだけ並ぶ */
+  section: number | null;
 };
 
 /** GET /api/questions/:questionId */

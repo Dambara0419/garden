@@ -1,14 +1,9 @@
--- 月ごとに集約してから、その結果の上で lag を使う。
--- 集約とウィンドウ関数を 1 つの SELECT に混ぜると読みにくいので CTE で分ける。
-WITH monthly AS (
-    SELECT date_trunc('month', payment_date) AS month,
-           sum(amount) AS total
-    FROM payment
-    WHERE payment_date >= DATE '2026-01-01'
-    GROUP BY 1
-)
-SELECT month,
-       total,
-       total - lag(total) OVER (ORDER BY month) AS diff
-FROM monthly
-ORDER BY month;
+-- PARTITION BY customer_id を忘れると、別の顧客の貸出を「前回」として拾ってしまう。
+-- エラーにならず静かに間違うので、ここが要点。
+SELECT customer_id,
+       rental_id,
+       rental_date,
+       lag(rental_date) OVER (PARTITION BY customer_id ORDER BY rental_date) AS prev_rental_date
+FROM rental
+WHERE customer_id IN (1, 2, 3)
+ORDER BY customer_id, rental_date;

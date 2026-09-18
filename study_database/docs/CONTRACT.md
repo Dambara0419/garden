@@ -456,6 +456,7 @@ ordered: false
 title: 店舗ごとの売上
 type: query          # query | mutation
 difficulty: 2        # 1..3
+section: 4           # この演習が振り返る節の番号（lesson.md の ## の何番目か。1 始まり）
 ordered: true        # 行の順序も採点対象にするか（既定 false）
 hints:
   - payment と staff をつなぐと店舗が分かる。
@@ -488,6 +489,17 @@ SELECT '主キーがある',
                WHERE conrelid = 'lab.orders'::regclass AND contype = 'p'),
        NULL;
 ```
+
+### 演習と節の結び付け
+
+演習には `section` を必ず書く。その演習が「どの節で学んだことを使うか」を指す番号で、
+`lesson.md` の `##` の並び順に対応する（1 始まり）。
+
+学習アプリはこの番号を見て、**その節を読み終えた直後にその演習への入口を出す**。
+章末にもまとめて並ぶ。`section` を書かないと章末にしか出ないので、原則として必ず書く。
+
+**節は 1 つ残らず、最低 1 問の演習を持つこと。** 読んだ直後に手を動かせない節があると、
+そこだけ知識が定着しない。
 
 ### ID の付け方
 

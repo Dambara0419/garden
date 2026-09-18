@@ -1,9 +1,8 @@
--- 貸出が 1 件も無い作品。外部結合で残してから、貸出件数 0 のグループだけを取る。
--- count(r.rental_id) は NULL を数えないので、貸出が無ければ 0 になる。
-SELECT f.title
-FROM film f
-LEFT JOIN inventory i ON i.film_id = f.film_id
-LEFT JOIN rental r ON r.inventory_id = i.inventory_id
-GROUP BY f.film_id
-HAVING count(r.rental_id) = 0
-ORDER BY f.title;
+-- 店舗ごとの貸出総数と未返却数。FILTER で 1 つの集約関数にだけ条件を付ける
+SELECT i.store_id,
+       count(*)                                      AS rentals,
+       count(*) FILTER (WHERE r.return_date IS NULL) AS not_returned
+FROM rental r
+JOIN inventory i ON i.inventory_id = r.inventory_id
+GROUP BY i.store_id
+ORDER BY i.store_id;

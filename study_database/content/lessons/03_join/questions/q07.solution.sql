@@ -1,14 +1,11 @@
--- 「その顧客が Sci-Fi を借りた記録が 1 件も無い」を NOT EXISTS で書く。
--- rental → inventory で作品が分かり、film_category → category でジャンルが分かる。
-SELECT c.customer_id, c.last_name, c.first_name
-FROM customer c
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM rental r
-    JOIN inventory i ON i.inventory_id = r.inventory_id
-    JOIN film_category fc ON fc.film_id = i.film_id
-    JOIN category cat ON cat.category_id = fc.category_id
-    WHERE r.customer_id = c.customer_id
-      AND cat.name = 'Sci-Fi'
-)
-ORDER BY c.customer_id;
+-- 作品とジャンルは多対多なので、中間表 film_category を挟んで category までつなぐ。
+-- 店舗の在庫は inventory。同じ作品の在庫が何本もあるため、そのままだと題名が本数分だけ並ぶ。
+-- 一覧にするので DISTINCT で 1 作品 1 行にまとめる。
+SELECT DISTINCT f.title
+FROM film f
+JOIN film_category fc ON fc.film_id = f.film_id
+JOIN category c ON c.category_id = fc.category_id
+JOIN inventory i ON i.film_id = f.film_id
+WHERE c.name = 'Documentary'
+  AND i.store_id = 2
+ORDER BY f.title;

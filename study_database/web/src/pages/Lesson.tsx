@@ -225,6 +225,11 @@ export default function Lesson() {
             />
           ))}
 
+          {/* その節で学んだことを使う演習。読んだ直後に手を動かせるようここに置く */}
+          <SectionQuestions
+            questions={lesson.questions.filter((q) => q.section === section.no)}
+          />
+
           {/* いちばん下の節にだけ「次へ」を出す。まだ節が残っているときだけ */}
           {index === openUpTo && index < sections.length - 1 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap' }}>
@@ -248,7 +253,7 @@ export default function Lesson() {
       {/* 章末の演習 */}
       {lesson.questions.length > 0 && (
         <section className="panel" style={panelStyle}>
-          <h2 style={headingStyle}>この章の演習</h2>
+          <h2 style={headingStyle}>この章の演習（まとめ）</h2>
           <p className="small muted" style={{ margin: 0 }}>
             解説を読み終えたら、実際に SQL を書いて確かめます。
           </p>
@@ -468,3 +473,56 @@ const linkButtonStyle: CSSProperties = {
   textDecoration: 'none',
   display: 'inline-block',
 };
+
+
+/**
+ * 1 つの節の直後に出す演習。
+ * 章末まで待たずに、読んだことをその場で使ってもらうための入口。
+ */
+function SectionQuestions({ questions }: { questions: QuestionSummary[] }) {
+  if (questions.length === 0) return null;
+
+  const allDone = questions.every((q) => q.status === 'done');
+
+  return (
+    <div
+      className="panel"
+      style={{
+        padding: '0.9rem 1.1rem',
+        borderLeft: '3px solid var(--accent)',
+        display: 'grid',
+        gap: '0.6rem',
+      }}
+    >
+      <div className="small muted">
+        {allDone
+          ? 'この節の演習 — 解き終わっています'
+          : 'この節で学んだことを使って解いてみましょう'}
+      </div>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '0.4rem' }}>
+        {questions.map((question) => (
+          <li key={question.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <span
+              className="small"
+              style={{
+                minWidth: '3.4rem',
+                textAlign: 'center',
+                padding: '0.1rem 0.4rem',
+                borderRadius: '999px',
+                border: '1px solid var(--border)',
+                color: question.status === 'done' ? 'var(--ok)' : 'var(--muted)',
+              }}
+            >
+              {question.status === 'done' ? '完了' : '未着手'}
+            </span>
+            <Link to={`/questions/${question.id}`}>{question.title}</Link>
+            <span className="small faint">
+              {'★'.repeat(question.difficulty)}
+              {question.type === 'mutation' ? '・書き換え' : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

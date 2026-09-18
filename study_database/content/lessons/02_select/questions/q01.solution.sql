@@ -1,7 +1,8 @@
--- まだ返却されていない貸出を、貸し出したのが新しい順に 10 件。
--- 「値が無い」は = NULL ではなく IS NULL で調べる。
-SELECT rental_id, customer_id, rental_date
-FROM rental
-WHERE return_date IS NULL
-ORDER BY rental_date DESC
-LIMIT 10;
+-- 弁償額で行を絞り（選択）、3 列だけを残す（射影）。94 行。
+--
+-- SELECT * と書くと 15 列返ってしまい、貼り紙には使えない。
+-- 行数が合わないなら WHERE、列が合わないなら列リスト。直す場所は別々にある。
+SELECT title, replacement_cost, rating
+FROM film
+WHERE replacement_cost >= 28.99
+ORDER BY replacement_cost DESC, title;

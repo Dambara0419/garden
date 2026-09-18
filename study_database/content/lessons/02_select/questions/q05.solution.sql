@@ -1,8 +1,13 @@
--- 2026-07-25 以降の貸出を、状態付きで古い順に並べる（107 行）。
--- 表示は日付だけにするが、並べ替えは時刻まで持っている rental_date で行う。
-SELECT rental_id,
-       rental_date::date AS rental_day,
-       CASE WHEN return_date IS NULL THEN '未返却' ELSE '返却済み' END AS status
-FROM rental
-WHERE rental_date >= DATE '2026-07-25'
-ORDER BY rental_date, rental_id;
+-- character(8) は短い値を空白で埋める。text は埋めない。
+-- length() は character(n) の末尾の空白を無視するので、octet_length() で数える。
+CREATE TABLE lab.code_demo (
+    code_text text,
+    code_char character(8)
+);
+
+INSERT INTO lab.code_demo (code_text, code_char) VALUES ('A1', 'A1');
+
+SELECT length(code_char)       AS char_length,   -- 2 … 空白は数えない
+       octet_length(code_char) AS char_bytes,    -- 8 … 実際にはこれだけ入っている
+       octet_length(code_text) AS text_bytes     -- 2 … text は埋められない
+FROM lab.code_demo;
