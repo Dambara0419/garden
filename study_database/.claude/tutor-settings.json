@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(ls *)",
+      "Bash(find *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(wc *)",
+      "Bash(sort *)",
+      "Bash(uniq *)",
+      "Bash(cut *)",
+      "Bash(tr *)",
+      "Bash(column *)",
+      "Bash(diff *)",
+      "Bash(jq *)",
+      "Bash(file *)",
+      "Bash(stat *)",
+      "Bash(tree *)",
+      "Bash(basename *)",
+      "Bash(dirname *)",
+      "Bash(realpath *)",
+      "Bash(pwd)",
+      "Bash(echo *)",
+      "Bash(printf *)",
+      "Bash(date *)",
+      "Bash(seq *)",
+      "Bash(which *)",
+      "Bash(docker compose exec -T db psql *)",
+      "Bash(docker compose exec db psql *)",
+      "Bash(docker compose ps *)",
+      "Bash(docker compose logs *)",
+      "Bash(docker compose config *)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git blame *)",
+      "Bash(git ls-files *)",
+      "Bash(make help)",
+      "Bash(make sql *)",
+      "Bash(make verify)",
+      "Bash(make verify-lesson *)",
+      "Write(./notes/**)",
+      "Edit(./notes/**)"
+    ],
+    "deny": [
+      "Write(./content/**)",
+      "Write(./api/**)",
+      "Write(./web/**)",
+      "Write(./db/**)",
+      "Write(./docs/**)",
+      "Write(./scripts/**)",
+      "Write(./.claude/**)",
+      "Write(./Makefile)",
+      "Write(./docker-compose.yml)",
+      "Write(./README.md)",
+      "Write(./.gitignore)",
+      "Edit(./content/**)",
+      "Edit(./api/**)",
+      "Edit(./web/**)",
+      "Edit(./db/**)",
+      "Edit(./docs/**)",
+      "Edit(./scripts/**)",
+      "Edit(./.claude/**)",
+      "Edit(./Makefile)",
+      "Edit(./docker-compose.yml)",
+      "Edit(./README.md)",
+      "Edit(./.gitignore)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-content.sh",
+            "args": []
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+# git の管理から外すもの。
+# 教材そのもの（content/ と db/init/）は絶対に外さない。
+
+# 依存パッケージ（npm install で入るもの）
+node_modules/
+
+# ビルド成果物
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# make backup が作る DB のダンプ（第 14 章の題材。毎回中身が変わるので追跡しない）
+db/backup.dump
+
+# macOS が勝手に作るファイル
+.DS_Store
+
+# 動作確認に使うブラウザ自動操作ツールの出力
+.playwright-mcp/
+
+# 環境変数を書いたファイル（この教材では使わないが、置いたときのため）
+.env
+.env.*
+
+# Claude Code の個人設定。共有する settings.json と tutor-settings.json は追跡する
+.claude/settings.local.json
+
+# --- 以下は「無視しない」ことの念押し ---
+# content/ は教材そのもの。db/init/ が無いと DB を作り直せない。
+# db/init/20_pagila_data.sql.gz は 4MB あるが、これが Pagila のデータ本体なので必ず追跡する。
+!content/
+!db/init/
+!db/init/20_pagila_data.sql.gz

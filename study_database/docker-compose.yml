@@ -1,0 +1,118 @@
+# PostgreSQL 学習環境
+#   db   : PostgreSQL 18 (+ pgvector) に Pagila サンプル DB を投入したもの
+#   api  : Hono + node-postgres。SQL の実行・採点・進捗管理を担当
+#   web  : Vite + React の学習アプリ本体
+#   pgweb: 生のテーブルを眺めたいとき用の GUI（profile: tools のときだけ起動）
+#
+#   起動:  make up        停止: make down        全消し: make nuke
+
+name: study-database
+
+services:
+  db:
+    # Pagila の最新ダンプは vector 拡張と PostgreSQL 18 の uuidv7() を使うため、
+    # pgvector 入りの PostgreSQL 18 イメージを使う。
+    # 中身は公式 postgres:18 と同じ。
+    image: pgvector/pgvector:pg18
+    container_name: studydb-db
+    restart: unless-stopped
+    environment:
+      # Pagila のダンプが "OWNER TO postgres" を含むため、
+      # スーパーユーザー名は postgres のままにしておく必要がある
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: study
+      # 教材の日付表示をブレさせないため、DB のタイムゾーンは UTC に固定する
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      # 学習用なのでログは多めに。ログの読み方も第 14 章の題材にする
+      - -c
+      - log_statement=none
+      - -c
+      - log_min_duration_statement=500
+      - -c
+      - track_io_timing=on
+    ports:
+      # ホストの 5432 は Homebrew の PostgreSQL 14 が使っているので 5433 に出す
+      - "5433:5432"
+    volumes:
+      # PostgreSQL 18 からはデータ本体が /var/lib/postgresql/<major>/docker に置かれる。
+      # /var/lib/postgresql をまるごとマウントするのが推奨の形。
+      - pgdata:/var/lib/postgresql
+      # 初回起動時に 00 → 10 → 20 → 30 の順で自動実行される
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./scripts/reset-data.sh:/usr/local/bin/reset-data:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d study"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+
+  api:
+    build:
+      context: ./api
+    container_name: studydb-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/study
+      PORT: "3000"
+      CONTENT_DIR: /content
+      NODE_ENV: development
+      TZ: UTC
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./api/src:/app/src:ro
+      - ./api/package.json:/app/package.json:ro
+      - ./api/tsconfig.json:/app/tsconfig.json:ro
+      - ./content:/content:ro
+      - api_node_modules:/app/node_modules
+
+  web:
+    build:
+      context: ./web
+    container_name: studydb-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      # ブラウザから見た API の位置。vite の proxy 経由で叩くので相対パスで良い
+      VITE_API_BASE: /api
+      TZ: UTC
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web/src:/app/src:ro
+      - ./web/index.html:/app/index.html:ro
+      - ./web/package.json:/app/package.json:ro
+      - ./web/tsconfig.json:/app/tsconfig.json:ro
+      - ./web/vite.config.ts:/app/vite.config.ts:ro
+      - web_node_modules:/app/node_modules
+
+  # make pgweb で起動する補助 GUI。通常は起動しない
+  pgweb:
+    image: sosedoff/pgweb:latest
+    container_name: studydb-pgweb
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGWEB_DATABASE_URL: postgres://postgres:postgres@db:5432/study?sslmode=disable
+    ports:
+      - "8081:8081"
+
+volumes:
+  pgdata:
+  api_node_modules:
+  web_node_modules:

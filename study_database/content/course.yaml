@@ -1,0 +1,36 @@
+# コース全体の目次。
+# api はこのファイルに並んだ順に章を出す。章を足したら必ずここにも足すこと。
+# 章 ID は content/lessons/ の下のディレクトリ名と同じにする。
+
+title: PostgreSQL 実践コース
+
+parts:
+  - id: part1
+    title: リレーショナルモデルと問い合わせ
+    description: データベースに何がどう入っていて、どう取り出すか
+    lessons:
+      - 00_intro
+      - 01_relational_model
+      - 02_select
+      - 03_join
+      - 04_aggregate
+      - 05_subquery_cte
+      - 06_window
+
+  - id: part2
+    title: 設計・更新・PostgreSQL の機能
+    description: 表を設計し、データを安全に書き換える
+    lessons:
+      - 07_dml_transaction
+      - 08_schema_design
+      - 09_datatypes
+      - 10_concurrency
+
+  - id: part3
+    title: 性能・アプリ・運用
+    description: 速く動かし、アプリから使い、運用する
+    lessons:
+      - 11_index_explain
+      - 12_view_function_trigger
+      - 13_app_typescript
+      - 14_operations

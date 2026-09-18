@@ -1,0 +1,980 @@
+/* ==========================================================================
+   学習アプリの見た目の土台。
+   長時間読む画面なので、派手さより読みやすさを優先する。
+   色は必ず変数経由で使い、:root に明るい配色、
+   @media (prefers-color-scheme: dark) で暗い配色を上書きする。
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- 配色と寸法 */
+
+:root {
+  /* 背景 */
+  --bg: #f6f8fa;
+  --bg-panel: #ffffff;
+  --bg-subtle: #eef1f6;
+  --bg-code: #f1f4f8;
+
+  /* 文字 */
+  --text: #1b2430;
+  --text-muted: #56637a;
+  --text-faint: #8590a2;
+
+  /* 罫線。細く薄く */
+  --border: #dde3ec;
+  --border-strong: #c2cbd9;
+
+  /* 主色は落ち着いた寒色。実行中もこの色で表す */
+  --accent: #2f5d8c;
+  --accent-text: #24507c;
+  --accent-weak: #e7eefa;
+
+  /* 正解は緑、不正解は赤。色だけに意味を持たせず必ず文字や記号も添える */
+  --ok: #1f7a4d;
+  --ok-weak: #e3f3ea;
+  --ng: #ad3a3a;
+  --ng-weak: #fae9e9;
+  --warn: #8a6410;
+  --warn-weak: #fbf1dc;
+
+  /* 本文の折り返し幅。72ch は日本語で 1 行 40 字前後になる */
+  --measure: 72ch;
+  --nav-width: 13rem;
+  --radius: 6px;
+
+  --font-sans:
+    system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Hiragino Sans",
+    "Yu Gothic Medium", "游ゴシック Medium", YuGothic, "游ゴシック体",
+    "Noto Sans JP", Meiryo, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono",
+    "Roboto Mono", "Noto Sans Mono", "Hiragino Kaku Gothic ProN", monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11161d;
+    --bg-panel: #171d26;
+    --bg-subtle: #1e2631;
+    --bg-code: #0e141b;
+
+    --text: #dde4ed;
+    --text-muted: #9dabbc;
+    --text-faint: #78859a;
+
+    --border: #2a3441;
+    --border-strong: #3b4756;
+
+    --accent: #7dacdd;
+    --accent-text: #9cc3ec;
+    --accent-weak: #1a2837;
+
+    --ok: #61c48f;
+    --ok-weak: #15291e;
+    --ng: #e98b8d;
+    --ng-weak: #2c1a1c;
+    --warn: #d9b263;
+    --warn-weak: #2b2415;
+
+    color-scheme: dark;
+  }
+}
+
+/* ---------------------------------------------------------------- 全体 */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+
+code,
+pre,
+kbd,
+samp,
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- 骨格 */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+/* 左の細い縦ナビゲーション */
+.nav {
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+  padding: 1.25rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.nav-brand {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding: 0 0.5rem;
+  line-height: 1.5;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  border: 1px solid transparent;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nav-item:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+/* 現在地は色だけでなく左の縦線と太字でも示す */
+.nav-item.is-current {
+  background: var(--accent-weak);
+  color: var(--accent-text);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.nav-item-mark {
+  width: 1.2rem;
+  text-align: center;
+  flex: none;
+  opacity: 0.85;
+}
+
+.nav-badge {
+  margin-left: auto;
+  font-size: 0.72rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--accent-weak);
+  color: var(--accent-text);
+  border: 1px solid var(--border);
+}
+
+/* 右の本文側 */
+.main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 1.5rem 0.55rem;
+}
+
+.header-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.header-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.header-sub {
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+
+.header-progress {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.progress-bar {
+  width: 9rem;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.content {
+  padding: 1.75rem 1.5rem 5rem;
+  flex: 1;
+}
+
+/* 本文の読みやすい幅。表やエディタはこの中で自前に広がってよい */
+.measure {
+  max-width: var(--measure);
+}
+
+/* ナビゲーションから開くスキーマの引き出し */
+.drawer {
+  border-left: 1px solid var(--border);
+  background: var(--bg-panel);
+  width: 21rem;
+  flex: none;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.app.with-drawer {
+  grid-template-columns: var(--nav-width) minmax(0, 1fr) auto;
+}
+
+/* 画面が狭いときはナビゲーションを上部の横並びに畳む */
+@media (max-width: 900px) {
+  .app,
+  .app.with-drawer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nav {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .nav-brand {
+    display: none;
+  }
+
+  .nav-list {
+    flex-direction: row;
+    gap: 0.25rem;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+  }
+
+  .drawer {
+    position: static;
+    width: auto;
+    height: auto;
+    max-height: 60vh;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .header,
+  .content {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------- 汎用の部品 */
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.faint {
+  color: var(--text-faint);
+}
+
+.small {
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.notice {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--warn);
+  background: var(--warn-weak);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.88rem;
+  line-height: 1.8;
+}
+
+.button {
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.button.primary:hover:not(:disabled) {
+  /* .button:hover の背景指定より詳細度を上げないと、白文字のまま薄い背景に戻ってしまう */
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+/* 状態を表す小さなラベル。色に加えて記号と文字を必ず添える */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.tag.ok {
+  background: var(--ok-weak);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.tag.ng {
+  background: var(--ng-weak);
+  border-color: var(--ng);
+  color: var(--ng);
+}
+
+.tag.running {
+  background: var(--accent-weak);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* 仮置きのページ */
+.placeholder {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 2rem 1.5rem;
+  color: var(--text-muted);
+  background: var(--bg-panel);
+}
+
+.placeholder h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------------- Markdown 本文 */
+
+.md {
+  max-width: var(--measure);
+}
+
+.md > *:first-child {
+  margin-top: 0;
+}
+
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  line-height: 1.6;
+  margin: 2.2rem 0 0.8rem;
+  font-weight: 600;
+}
+
+.md h1 {
+  font-size: 1.5rem;
+}
+
+.md h2 {
+  font-size: 1.22rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3rem;
+}
+
+.md h3 {
+  font-size: 1.05rem;
+}
+
+.md p,
+.md li {
+  line-height: 1.9;
+}
+
+.md p {
+  margin: 1rem 0;
+}
+
+.md ul,
+.md ol {
+  padding-left: 1.5rem;
+  margin: 1rem 0;
+}
+
+.md li {
+  margin: 0.3rem 0;
+}
+
+.md blockquote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 1rem;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-muted);
+}
+
+.md hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
+.md img {
+  max-width: 100%;
+}
+
+.md-code-inline {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05em 0.35em;
+}
+
+.md-codeblock {
+  margin: 1.2rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-code);
+  overflow-x: auto;
+}
+
+/* 言語が sql のブロックは薄く背景を付けて他と見分ける */
+.md-codeblock.is-sql {
+  background: var(--accent-weak);
+  border-color: var(--border-strong);
+}
+
+.md-codeblock-lang {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  padding: 0.3rem 0.8rem 0;
+}
+
+.md-codeblock pre {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.md-table-wrap {
+  overflow-x: auto;
+  margin: 1.2rem 0;
+}
+
+.md table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  min-width: 100%;
+}
+
+.md th,
+.md td {
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.md th {
+  background: var(--bg-subtle);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.md tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--bg-subtle) 45%, transparent);
+}
+
+/* 外部リンクであることが分かる印 */
+.md-external-mark {
+  font-size: 0.8em;
+  margin-left: 0.15em;
+  color: var(--text-faint);
+}
+
+.md-mermaid {
+  margin: 1.2rem 0;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.md-mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------- SQL エディタ */
+
+.sql-editor {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-panel);
+}
+
+.sql-editor .cm-editor {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+}
+
+.sql-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.sql-editor .cm-scroller {
+  font-family: var(--font-mono);
+  line-height: 1.7;
+}
+
+/* エラー位置に引く波線 */
+.cm-error-underline {
+  text-decoration: underline wavy var(--ng);
+  text-underline-offset: 3px;
+  background: var(--ng-weak);
+}
+
+.sql-editor-hint {
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  padding: 0.2rem 0.6rem;
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+kbd {
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 0.3em;
+  background: var(--bg-panel);
+  font-size: 0.9em;
+}
+
+/* ---------------------------------------------------------------- 結果の表 */
+
+.result {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  overflow: hidden;
+}
+
+.result-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.result-command {
+  font-family: var(--font-mono);
+  color: var(--text);
+}
+
+.result-meta {
+  margin-left: auto;
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.result-scroll {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+.result table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  font-family: var(--font-mono);
+}
+
+/* 見出しは縦スクロールしても残す */
+.result thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0.3rem 0.7rem;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.result-col-name {
+  display: block;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* 型名は小さく薄く */
+.result-col-type {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--text-faint);
+  line-height: 1.4;
+}
+
+.result td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.25rem 0.7rem;
+  white-space: pre;
+  vertical-align: top;
+}
+
+.result tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--bg-subtle) 40%, transparent);
+}
+
+.result td.num,
+.result th.num {
+  text-align: right;
+}
+
+/* NULL は空文字と区別できるよう文字で出す */
+.result-null {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.result-empty {
+  padding: 1.1rem 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.result-notices {
+  border-top: 1px solid var(--border);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  white-space: pre-wrap;
+}
+
+/* ---------------------------------------------------------------- エラー表示 */
+
+.pg-error {
+  border: 1px solid var(--ng);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  background: var(--ng-weak);
+  padding: 0.75rem 1rem;
+  max-width: var(--measure);
+}
+
+.pg-error-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pg-error-mark {
+  color: var(--ng);
+  font-weight: 700;
+}
+
+.pg-error-message {
+  font-weight: 600;
+  line-height: 1.7;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--text);
+  margin: 0;
+}
+
+.pg-error-code {
+  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  white-space: nowrap;
+}
+
+.pg-error dl {
+  margin: 0.6rem 0 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.1rem 0.7rem;
+  font-size: 0.87rem;
+  line-height: 1.8;
+}
+
+.pg-error dt {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.pg-error dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pg-error-note {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.87rem;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- スキーマ一覧 */
+
+.schema {
+  padding: 0.9rem 0.85rem 2rem;
+}
+
+.schema-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.schema-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.schema-group {
+  margin-bottom: 1rem;
+}
+
+.schema-group-name {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  padding: 0 0.2rem 0.2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.3rem;
+}
+
+.schema-table {
+  border-bottom: 1px solid var(--border);
+}
+
+.schema-table-button {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  line-height: 1.6;
+  padding: 0.3rem 0.2rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.schema-table-button:hover {
+  background: var(--bg-subtle);
+}
+
+.schema-caret {
+  width: 0.8rem;
+  flex: none;
+  color: var(--text-faint);
+}
+
+.schema-rowcount {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--text-faint);
+  font-family: var(--font-sans);
+}
+
+.schema-body {
+  padding: 0.2rem 0 0.6rem 1.2rem;
+}
+
+.schema-comment {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  line-height: 1.7;
+  margin: 0 0 0.3rem;
+}
+
+.schema-col {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  background: none;
+  border: none;
+  padding: 0.05rem 0.2rem;
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.schema-col:hover {
+  background: var(--bg-subtle);
+}
+
+.schema-col-type {
+  color: var(--text-faint);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.schema-col-mark {
+  color: var(--accent-text);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.schema-fk {
+  font-size: 0.75rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  line-height: 1.7;
+  padding: 0.05rem 0.2rem;
+}
+
+.schema-copied {
+  font-size: 0.75rem;
+  color: var(--ok);
+}
