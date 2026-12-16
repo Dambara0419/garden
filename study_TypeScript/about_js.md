@@ -24,18 +24,3 @@ export は2種類ある
 
 ざっくり言うと、「そのファイルの主役を1つ渡す」なら default export、「道具をいくつか渡す」なら名前付き export、と使い分けます。
 
-### interface 型
-interface は、TypeScript で「オブジェクトの形」に名前を付けて宣言するためのキーワードです。
-
-書き方
-
-interface Props {        // interface 型の名前 {
-  title?: string         //   キー名: 型
-  description?: string   //   キー名?: 型（? は省略可能）
-}                        // }
-
-- Props の部分は自由に付けられる名前です。ただし Astro では、Props という名前のときだけ Astro.props の型として自動で使われます。
-- 型名は大文字で始めるのが慣習です。
-
-JavaScript には存在しない
-interface は TypeScript だけの文法です。.js ファイルに書くと文法エラーになります。前に話したとおり、型チェックが終わると消えるので、実行されるコードには残りません。
